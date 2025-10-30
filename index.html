@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailSafe - AI Temir Yo'l Monitoring Tizimi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27, #1a1f3a, #2d1b4e, #1a1f3a, #0a0e27);
+            background-size: 400% 400%;
+            animation: bgShift 15s ease infinite;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        @keyframes bgShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .page {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 18px;
+        }
+        /* Header Section */
+        
+        .header {
+            display: grid;
+            grid-template-columns: 180px 1fr 180px;
+            align-items: center;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 2px solid rgba(96, 165, 250, 0.4);
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: 20px 30px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% {
+                left: -100%;
+            }
+            50%,
+            100% {
+                left: 100%;
+            }
+        }
+        
+        .logo-box {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .header-center {
+            text-align: center;
+        }
+        
+        .header-center h1 {
+            font-size: 58px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            animation: glow 3s ease-in-out infinite;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes glow {
+            0%,
+            100% {
+                filter: brightness(1) drop-shadow(0 0 20px rgba(96, 165, 250, 0.3));
+            }
+            50% {
+                filter: brightness(1.4) drop-shadow(0 0 30px rgba(96, 165, 250, 0.6));
+            }
+        }
+        
+        .tagline {
+            font-size: 18px;
+            color: #94a3b8;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        
+        .founder-box {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            animation: float 4s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+        
+        .founder-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        /* Main Content */
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+        
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 0;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-radius: 18px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        
+        .card:hover::before {
+            opacity: 1;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 20px 50px rgba(59, 130, 246, 0.4);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+        
+        .card-content {
+            color: #cbd5e1;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        /* Problem Cards */
+        
+        .problem-card {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+        }
+        
+        .problem-card .card-title {
+            color: #fca5a5;
+            background: none;
+            -webkit-text-fill-color: #fca5a5;
+        }
+        /* Solution Cards */
+        
+        .solution-card {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1));
+            border-left: 4px solid #22c55e;
+        }
+        
+        .solution-card .card-title {
+            color: #86efac;
+            background: none;
+            -webkit-text-fill-color: #86efac;
+        }
+        /* Features Grid */
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .feature-item {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .feature-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        
+        .feature-text {
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        /* Stats */
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(217, 70, 239, 0.2));
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(168, 85, 247, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+        
+        .stat-number {
+            font-size: 26px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #c084fc, #e879f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            color: #cbd5e1;
+            font-size: 10px;
+        }
+        /* Roadmap */
+        
+        .roadmap-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .roadmap-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .roadmap-item h4 {
+            font-size: 15px;
+            color: #60a5fa;
+            margin-bottom: 6px;
+        }
+        
+        .roadmap-item ul {
+            list-style: none;
+            color: #cbd5e1;
+            font-size: 10px;
+        }
+        
+        .roadmap-item li {
+            padding: 2px 0;
+            padding-left: 12px;
+            position: relative;
+        }
+        
+        .roadmap-item li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+        }
+        
+        .flex-1 {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .flex-1::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .flex-1::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .flex-1::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 10px;
+        }
+        
+        .flex-1::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-box">
+                <img src="rasm/image1.png" alt="RailSafe Logo" onerror="this.parentElement.innerHTML='<div style=\'text-align:center;font-size:16px;font-weight:bold;\'>RailSafe<br>LOGO</div>'">
+            </div>
+            <div class="header-center">
+                <h1>RailSafe</h1>
+                <p class="tagline">Temir Yo'llarning Kelajagi - AI Monitoring Tizimi</p>
+            </div>
+            <div class="founder-box">
+                <img src="rasm/image.png" alt="Asoschining Rasmi" onerror="this.parentElement.innerHTML='<div style=\'text-align:center;font-size:14px;font-weight:bold;padding:15px;\'>ASOSCHINING<br>RASMI</div>'">
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column -->
+            <div class="column">
+                <!-- Problem -->
+                <div class="card problem-card">
+                    <div class="card-title">🚨 Muammo</div>
+                    <div class="card-content">
+                        Har yili temir yo'lda 1000+ hodisa ro'y beradi. Insoniy xatolar (60%), texnik nosozliklar va vaqtida aniqlanmagan muammolar minglab odamning hayotini xavf ostiga qo'yadi.
+                    </div>
+                </div>
+
+                <!-- Problem Cards -->
+                <div class="card problem-card flex-1">
+                    <div class="card-title">Asosiy Xavflar</div>
+                    <div class="card-content">
+                        <div style="margin-bottom: 10px;">
+                            <strong style="color: #fca5a5;">👨‍✈️ Insoniy Omil:</strong> Mashinistlarning charchoq, diqqatsizlik va stress holati hodisalarning ko'p qismiga sabab.
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong style="color: #fca5a5;">⚙️ Texnika:</strong> Yo'l nuqsonlari, signal tizimlari muammolari va vaqtida topilmagan nosozliklar.
+                        </div>
+                        <div>
+                            <strong style="color: #fca5a5;">💰 Zarar:</strong> Har bir hodisa millionlab dollar zarar va insoniy qurbonlar keltirib chiqaradi.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column -->
+            <div class="column">
+                <!-- Solution -->
+                <div class="card solution-card">
+                    <div class="card-title">✓ Bizning Yechim</div>
+                    <div class="card-content">
+                        <strong style="color: #86efac;">AI Monitoring:</strong> Neural tarmoqlar va kompyuter ko'rish orqali yo'lni real vaqtda tahlil. Har qanday nosozlik bir necha soniya ichida aniqlanadi.<br><br>
+                        <strong style="color: #86efac;">Ogohlantrish:</strong> Xavfni 5-10 soniya oldin sezadi, avtomatik tormozlash signalini beradi.
+                    </div>
+                </div>
+
+                <!-- Features -->
+                <div class="card flex-1">
+                    <div class="card-title">🚀 Texnologiyalar</div>
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <span class="feature-icon">🤖</span>
+                            <span class="feature-text">Deep Learning AI</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">📹</span>
+                            <span class="feature-text">4K Kameralar</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">🌡️</span>
+                            <span class="feature-text">IoT Sensorlar</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">📡</span>
+                            <span class="feature-text">5G Aloqa</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">☁️</span>
+                            <span class="feature-text">Cloud Platform</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">⚡</span>
+                            <span class="feature-text">Real-time 0.1s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Stats -->
+                <div class="card">
+                    <div class="card-title">📊 Bozor</div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">$180B</div>
+                            <div class="stat-label">Global bozor</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">85%</div>
+                            <div class="stat-label">O'sish sur'ati</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">2030</div>
+                            <div class="stat-label">Avtonomlik</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="column">
+                <!-- Autonomous Ready -->
+                <div class="card solution-card">
+                    <div class="card-title">🚄 Kelajak Tayyor</div>
+                    <div class="card-content">
+                        <strong style="color: #86efac;">Avtonomlik:</strong> Mashinistsiz poyezdlar uchun to'liq tayyor. Mustaqil qaror qabul qilish, marshrutni optimallashtirish.<br><br>
+                        <strong style="color: #86efac;">Markaziy Nazorat:</strong> Barcha poyezdlarni bitta markazdan boshqarish, real vaqt monitoring va to'liq hujjatlashtirish.
+                    </div>
+                </div>
+
+                <!-- Roadmap -->
+                <div class="card flex-1">
+                    <div class="card-title">🗺️ Yo'l Xaritasi</div>
+                    <div class="roadmap-item">
+                        <h4>2025 Q1-Q2</h4>
+                        <ul>
+                            <li>Pilot loyiha 3 poyezdda</li>
+                            <li>AI modelni o'qitish</li>
+                            <li>Birinchi natijalar</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-item">
+                        <h4>2025 Q3-Q4</h4>
+                        <ul>
+                            <li>50 poyezdga o'rnatish</li>
+                            <li>Milliy operator shartnomasi</li>
+                            <li>Optimallashtirish</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-item">
+                        <h4>2026-2027</h4>
+                        <ul>
+                            <li>Mintaqaviy kengayish</li>
+                            <li>500+ poyezd</li>
+                            <li>Eksport bozorlari</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
